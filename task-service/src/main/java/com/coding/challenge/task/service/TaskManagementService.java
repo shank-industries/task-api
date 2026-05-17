@@ -2,17 +2,18 @@ package com.coding.challenge.task.service;
 
 import com.coding.challenge.task.model.Task;
 import com.coding.challenge.task.model.TaskStatus;
+import com.coding.challenge.task.web.model.CreateTaskRequest;
+import com.coding.challenge.task.web.model.UpdateTaskRequest;
 
-import java.time.LocalDate;
 import java.util.List;
 
 public interface TaskManagementService {
 
-    Task createTask(String title, String description, TaskStatus status, LocalDate dueDate);
+    Task createTask(CreateTaskRequest request);
 
     Task getTask(String id);
 
-    Task updateTask(String id, String title, String description, TaskStatus status, LocalDate dueDate);
+    Task updateTask(String id, UpdateTaskRequest request);
 
     void deleteTask(String id);
 

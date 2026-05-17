@@ -5,6 +5,8 @@ import com.coding.challenge.task.model.TaskNotFoundException;
 import com.coding.challenge.task.model.TaskStatus;
 import com.coding.challenge.task.repository.TaskRepository;
 import com.coding.challenge.task.service.TaskManagementService;
+import com.coding.challenge.task.web.model.CreateTaskRequest;
+import com.coding.challenge.task.web.model.UpdateTaskRequest;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -12,7 +14,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,14 +26,14 @@ public class DefaultTaskManagementService implements TaskManagementService {
     private final @NonNull TaskRepository taskRepository;
 
     @Override
-    public Task createTask(String title, String description, TaskStatus status, LocalDate dueDate) {
-        Task task = new Task(
-                UUID.randomUUID().toString(),
-                title,
-                description,
-                status == null ? TaskStatus.PENDING : status,
-                dueDate
-        );
+    public Task createTask(CreateTaskRequest request) {
+        Task task = Task.builder()
+                .id(UUID.randomUUID().toString())
+                .title(request.title())
+                .description(request.description())
+                .status(request.status() == null ? TaskStatus.PENDING : request.status())
+                .dueDate(request.dueDate())
+                .build();
         return taskRepository.save(task);
     }
 
@@ -43,19 +44,19 @@ public class DefaultTaskManagementService implements TaskManagementService {
     }
 
     @Override
-    public Task updateTask(String id, String title, String description, TaskStatus status, LocalDate dueDate) {
+    public Task updateTask(String id, UpdateTaskRequest request) {
         Task task = getTask(id);
-        if (title != null) {
-            task.setTitle(title);
+        if (request.title() != null) {
+            task.setTitle(request.title());
         }
-        if (description != null) {
-            task.setDescription(description);
+        if (request.description() != null) {
+            task.setDescription(request.description());
         }
-        if (status != null) {
-            task.setStatus(status);
+        if (request.status() != null) {
+            task.setStatus(request.status());
         }
-        if (dueDate != null) {
-            task.setDueDate(dueDate);
+        if (request.dueDate() != null) {
+            task.setDueDate(request.dueDate());
         }
         return taskRepository.save(task);
     }

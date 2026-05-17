@@ -1,11 +1,11 @@
 package com.coding.challenge.task.web.model;
 
+import java.time.LocalDate;
+
 import com.coding.challenge.task.model.Task;
 import com.coding.challenge.task.model.TaskStatus;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
-
-import java.time.LocalDate;
 
 public record TaskResponse(
         String id,

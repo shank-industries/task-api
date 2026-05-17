@@ -1,11 +1,13 @@
 package com.coding.challenge.task.api;
 
 import com.coding.challenge.task.api.config.TaskApiProperties;
-import com.coding.challenge.task.api.error.TaskExceptionHandler;
+import com.coding.challenge.task.api.error.GlobalExceptionHandler;
 import com.coding.challenge.task.model.Task;
 import com.coding.challenge.task.model.TaskNotFoundException;
 import com.coding.challenge.task.model.TaskStatus;
 import com.coding.challenge.task.service.TaskManagementService;
+import com.coding.challenge.task.web.model.CreateTaskRequest;
+import com.coding.challenge.task.web.model.UpdateTaskRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -39,7 +41,7 @@ class TaskControllerTest {
 
         TaskController controller = new TaskController(taskManagementService, new TaskApiProperties(0, 20, 100));
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
-                .setControllerAdvice(new TaskExceptionHandler())
+                .setControllerAdvice(new GlobalExceptionHandler())
                 .setValidator(validator)
                 .build();
     }
@@ -57,7 +59,7 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.due_date").value("2026-06-01"));
 
-        assertThat(taskManagementService.lastCreatedTitle).isEqualTo("Build API");
+        assertThat(taskManagementService.lastCreateRequest.title()).isEqualTo("Build API");
     }
 
     @Test
@@ -155,14 +157,15 @@ class TaskControllerTest {
         RuntimeException getThrow;
         RuntimeException updateThrow;
         RuntimeException deleteThrow;
-        String lastCreatedTitle;
+        CreateTaskRequest lastCreateRequest;
+        UpdateTaskRequest lastUpdateRequest;
         TaskStatus lastListStatus;
         Integer lastListPage;
         Integer lastListSize;
 
         @Override
-        public Task createTask(String title, String description, TaskStatus status, LocalDate dueDate) {
-            lastCreatedTitle = title;
+        public Task createTask(CreateTaskRequest request) {
+            lastCreateRequest = request;
             return createReturn;
         }
 
@@ -173,7 +176,8 @@ class TaskControllerTest {
         }
 
         @Override
-        public Task updateTask(String id, String title, String description, TaskStatus status, LocalDate dueDate) {
+        public Task updateTask(String id, UpdateTaskRequest request) {
+            lastUpdateRequest = request;
             if (updateThrow != null) throw updateThrow;
             return updateReturn;
         }

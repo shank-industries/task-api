@@ -1,9 +1,10 @@
 package com.coding.challenge.task.api.config;
 
-import jakarta.validation.constraints.Min;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.constraints.Min;
 
 @Validated
 @ConfigurationProperties(prefix = "task.api")

@@ -18,5 +18,9 @@
             <groupId>com.coding</groupId>
             <artifactId>task-model</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.coding</groupId>
+            <artifactId>task-web-model</artifactId>
+        </dependency>
     </dependencies>
 </project>
