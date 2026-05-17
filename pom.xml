@@ -14,16 +14,15 @@
 
     <modules>
         <module>task-domain</module>
-        <module>task-application</module>
         <module>task-infrastructure</module>
-        <module>task-web</module>
-        <module>task-app</module>
+        <module>task-application</module>
     </modules>
 
     <properties>
         <java.version>25</java.version>
         <spring.boot.version>3.5.14</spring.boot.version>
         <springdoc.version>2.8.16</springdoc.version>
+        <lombok.version>1.18.46</lombok.version>
         <maven.compiler.plugin.version>3.14.1</maven.compiler.plugin.version>
         <maven.surefire.plugin.version>3.5.3</maven.surefire.plugin.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -59,6 +58,12 @@
                 </exclusions>
             </dependency>
             <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.version}</version>
+                <optional>true</optional>
+            </dependency>
+            <dependency>
                 <groupId>com.coding</groupId>
                 <artifactId>task-domain</artifactId>
                 <version>${project.version}</version>
@@ -73,13 +78,16 @@
                 <artifactId>task-infrastructure</artifactId>
                 <version>${project.version}</version>
             </dependency>
-            <dependency>
-                <groupId>com.coding</groupId>
-                <artifactId>task-web</artifactId>
-                <version>${project.version}</version>
-            </dependency>
         </dependencies>
     </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
 
     <build>
         <pluginManagement>
@@ -91,6 +99,13 @@
                     <configuration>
                         <release>${java.version}</release>
                         <parameters>true</parameters>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                                <version>${lombok.version}</version>
+                            </path>
+                        </annotationProcessorPaths>
                     </configuration>
                 </plugin>
                 <plugin>

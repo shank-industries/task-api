@@ -4,11 +4,9 @@ Reactive Spring Boot WebFlux implementation of the offline Task Management API c
 
 ## Module Layout
 
-- `task-domain`: task aggregate, value objects, status enum, and domain validation.
-- `task-application`: use-case service, commands, repository port, and application exceptions.
-- `task-infrastructure`: in-memory repository adapter.
-- `task-web`: WebFlux controller, request/response models, validation, and REST advice.
-- `task-app`: Spring Boot bootstrap module and end-to-end API tests.
+- `task-domain`: task aggregate, value objects, status enum, repository port, and domain exceptions.
+- `task-infrastructure`: in-memory `TaskRepository` adapter.
+- `task-application`: Spring Boot bootstrap, use-case service + commands, WebFlux controller, request/response models, validation, and REST advice.
 
 ## Requirements Covered
 
@@ -31,7 +29,7 @@ Reactive Spring Boot WebFlux implementation of the offline Task Management API c
 ## Run The API
 
 ```bash
-./mvnw -pl task-app spring-boot:run
+./mvnw -pl task-application spring-boot:run
 ```
 
 The service starts on `http://localhost:8080`.
@@ -52,9 +50,9 @@ curl -X POST http://localhost:8080/tasks \
 ```
 
 ```bash
-curl http://localhost:8080/tasks?status=PENDING&page=0&size=10
+curl 'http://localhost:8080/tasks?status=PENDING&page=0&size=10'
 ```
 
 ## Configuration
 
-All application configuration is kept in `src/main/resources/application.properties` and packaged by `task-app`.
+All application configuration is kept in `task-application/src/main/resources/application.properties`.

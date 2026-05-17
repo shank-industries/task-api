@@ -1,10 +1,10 @@
 package com.coding.challenge.task.domain.model;
 
-import com.coding.challenge.task.domain.exception.InvalidTaskException;
-
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Objects;
+
+import com.coding.challenge.task.domain.exception.InvalidTaskException;
 
 public record Task(
         TaskId id,

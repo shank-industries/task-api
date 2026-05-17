@@ -1,28 +1,26 @@
 package com.coding.challenge.task.application.service;
 
+import java.time.Clock;
+import java.util.Comparator;
+
 import com.coding.challenge.task.application.command.CreateTaskCommand;
 import com.coding.challenge.task.application.command.TaskSearchCriteria;
 import com.coding.challenge.task.application.command.UpdateTaskCommand;
 import com.coding.challenge.task.application.exception.TaskNotFoundException;
-import com.coding.challenge.task.application.port.TaskRepository;
 import com.coding.challenge.task.domain.model.Task;
 import com.coding.challenge.task.domain.model.TaskId;
+import com.coding.challenge.task.domain.repository.TaskRepository;
+
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.time.Clock;
-import java.util.Comparator;
-import java.util.Objects;
-
+@RequiredArgsConstructor
 public final class DefaultTaskManagementService implements TaskManagementService {
 
-    private final TaskRepository taskRepository;
-    private final Clock clock;
-
-    public DefaultTaskManagementService(TaskRepository taskRepository, Clock clock) {
-        this.taskRepository = Objects.requireNonNull(taskRepository, "taskRepository is required");
-        this.clock = Objects.requireNonNull(clock, "clock is required");
-    }
+    private final @NonNull TaskRepository taskRepository;
+    private final @NonNull Clock clock;
 
     @Override
     public Mono<Task> createTask(CreateTaskCommand command) {
