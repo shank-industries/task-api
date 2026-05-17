@@ -52,10 +52,12 @@ Or, if you have Maven installed:
 ## Start the Application
 
 ```bash
-./mvnw -pl task-application -am spring-boot:run
+cd task-application
+
+mvn spring-boot:run
 ```
 
-The service starts on **http://localhost:8081**.
+The service starts on **http://localhost:8080**.
 
 ## API Endpoints
 
@@ -69,13 +71,13 @@ The service starts on **http://localhost:8081**.
 
 ## Swagger UI
 
-Interactive API docs (OpenAPI 3): **http://localhost:8081/swagger-ui.html**
+Interactive API docs (OpenAPI 3): **http://localhost:8080/swagger-ui.html**
 
 ## H2 Console
 
 The in-memory H2 database console is available at:
 
-**http://localhost:8081/h2-console**
+**http://localhost:8080/h2-console**
 
 Use these connection settings:
 - **JDBC URL:** `jdbc:h2:mem:taskdb`
@@ -88,7 +90,7 @@ Use these connection settings:
 
 **Create a task:**
 ```bash
-curl -X POST http://localhost:8081/tasks \
+curl -X POST http://localhost:8080/tasks \
   -H 'Content-Type: application/json' \
   -d '{
     "title": "Submit challenge",
@@ -100,7 +102,7 @@ curl -X POST http://localhost:8081/tasks \
 
 **List tasks with filter and pagination:**
 ```bash
-curl 'http://localhost:8081/tasks?status=PENDING&page=0&size=10'
+curl 'http://localhost:8080/tasks?status=PENDING&page=0&size=10'
 ```
 
 ## Configuration
