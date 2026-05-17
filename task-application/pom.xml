@@ -16,15 +16,27 @@
     <dependencies>
         <dependency>
             <groupId>com.coding</groupId>
-            <artifactId>task-domain</artifactId>
+            <artifactId>task-model</artifactId>
         </dependency>
         <dependency>
             <groupId>com.coding</groupId>
-            <artifactId>task-infrastructure</artifactId>
+            <artifactId>task-web-model</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.coding</groupId>
+            <artifactId>task-repository</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.coding</groupId>
+            <artifactId>task-service</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.coding</groupId>
+            <artifactId>task-service-impl</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webflux</artifactId>
+            <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -32,16 +44,16 @@
         </dependency>
         <dependency>
             <groupId>org.springdoc</groupId>
-            <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>io.projectreactor</groupId>
-            <artifactId>reactor-test</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

@@ -1,83 +1,123 @@
 package com.coding.challenge;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-import java.time.LocalDate;
-import java.util.Map;
-
+import com.coding.challenge.task.repository.TaskRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.web.reactive.server.WebTestClient;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
-@AutoConfigureWebTestClient
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+import java.time.LocalDate;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
 class TaskApiIntegrationTest {
 
-  @Autowired
-  private WebTestClient webTestClient;
+    @Autowired
+    private MockMvc mockMvc;
 
-  @Test
-  void supportsCreateRetrieveUpdateAndDeleteLifecycle() {
-    LocalDate dueDate = LocalDate.now().plusDays(5);
+    @Autowired
+    private TaskRepository taskRepository;
 
-    Map<String, Object> createdTask = createTask("Initial title", "PENDING", dueDate);
-    String taskId = (String) createdTask.get("id");
+    @BeforeEach
+    void resetDb() {
+        taskRepository.deleteAll();
+    }
 
-    webTestClient.get().uri("/tasks/{id}", taskId).exchange().expectStatus().isOk().expectBody()
-        .jsonPath("$.id").isEqualTo(taskId).jsonPath("$.title").isEqualTo("Initial title");
+    @Test
+    void supportsCreateRetrieveUpdateAndDeleteLifecycle() throws Exception {
+        LocalDate dueDate = LocalDate.now().plusDays(5);
 
-    webTestClient.put().uri("/tasks/{id}", taskId)
-        .bodyValue(Map.of("title", "Updated title", "status", "DONE", "due_date",
-            dueDate.plusDays(1).toString()))
-        .exchange().expectStatus().isOk().expectBody().jsonPath("$.title")
-        .isEqualTo("Updated title").jsonPath("$.status").isEqualTo("DONE").jsonPath("$.due_date")
-        .isEqualTo(dueDate.plusDays(1).toString());
+        String createdId = createTask("Initial title", "PENDING", dueDate);
 
-    webTestClient.delete().uri("/tasks/{id}", taskId).exchange().expectStatus().isNoContent();
+        mockMvc.perform(get("/tasks/{id}", createdId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(createdId))
+                .andExpect(jsonPath("$.title").value("Initial title"));
 
-    webTestClient.get().uri("/tasks/{id}", taskId).exchange().expectStatus().isNotFound();
-  }
+        mockMvc.perform(put("/tasks/{id}", createdId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(String.format(
+                                "{\"title\":\"Updated title\",\"status\":\"DONE\",\"due_date\":\"%s\"}",
+                                dueDate.plusDays(1))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Updated title"))
+                .andExpect(jsonPath("$.status").value("DONE"))
+                .andExpect(jsonPath("$.due_date").value(dueDate.plusDays(1).toString()));
 
-  @Test
-  void listsTasksSortedByDueDateAndFiltersByStatus() {
-    LocalDate tomorrow = LocalDate.now().plusDays(1);
-    createTask("Later pending", "PENDING", tomorrow.plusDays(2));
-    createTask("Done task", "DONE", tomorrow);
-    createTask("Earlier pending", "PENDING", tomorrow.plusDays(1));
+        mockMvc.perform(delete("/tasks/{id}", createdId))
+                .andExpect(status().isNoContent());
 
-    webTestClient.get().uri("/tasks?status=PENDING").exchange().expectStatus().isOk().expectBody()
-        .jsonPath("$[0].title").isEqualTo("Earlier pending").jsonPath("$[1].title")
-        .isEqualTo("Later pending");
+        mockMvc.perform(get("/tasks/{id}", createdId))
+                .andExpect(status().isNotFound());
+    }
 
-    webTestClient.get().uri("/tasks?status=PENDING&page=0&size=1").exchange().expectStatus().isOk()
-        .expectBody().jsonPath("$.length()").isEqualTo(1).jsonPath("$[0].title")
-        .isEqualTo("Earlier pending");
-  }
+    @Test
+    void put404OnMissing() throws Exception {
+        mockMvc.perform(put("/tasks/missing")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"x\"}"))
+                .andExpect(status().isNotFound());
+    }
 
-  @Test
-  void rejectsInvalidCreateRequest() {
-    webTestClient.post().uri("/tasks")
-        .bodyValue(
-            Map.of("title", "Past task", "due_date", LocalDate.now().minusDays(1).toString()))
-        .exchange().expectStatus().isBadRequest().expectBody().jsonPath("$.message")
-        .isEqualTo("Request validation failed");
-  }
+    @Test
+    void delete404OnMissing() throws Exception {
+        mockMvc.perform(delete("/tasks/missing"))
+                .andExpect(status().isNotFound());
+    }
 
-  private Map<String, Object> createTask(String title, String status, LocalDate dueDate) {
-    Map<String, Object> body = Map.of("title", title, "description", "integration-test", "status",
-        status, "due_date", dueDate.toString());
+    @Test
+    void listsTasksSortedByDueDateAndFiltersByStatus() throws Exception {
+        LocalDate tomorrow = LocalDate.now().plusDays(1);
+        createTask("Later pending", "PENDING", tomorrow.plusDays(2));
+        createTask("Done task", "DONE", tomorrow);
+        createTask("Earlier pending", "PENDING", tomorrow.plusDays(1));
 
-    Map<String, Object> responseBody =
-        webTestClient.post().uri("/tasks").bodyValue(body).exchange().expectStatus().isCreated()
-            .expectBody(new ParameterizedTypeReference<Map<String, Object>>() {}).returnResult()
-            .getResponseBody();
+        mockMvc.perform(get("/tasks").param("status", "PENDING"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("Earlier pending"))
+                .andExpect(jsonPath("$[1].title").value("Later pending"));
 
-    assertThat(responseBody).isNotNull();
-    return responseBody;
-  }
+        mockMvc.perform(get("/tasks").param("status", "PENDING").param("page", "0").param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Earlier pending"));
+    }
+
+    @Test
+    void rejectsInvalidCreateRequest() throws Exception {
+        mockMvc.perform(post("/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(String.format(
+                                "{\"title\":\"Past task\",\"due_date\":\"%s\"}",
+                                LocalDate.now().minusDays(1))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Request validation failed"));
+    }
+
+    private String createTask(String title, String status, LocalDate dueDate) throws Exception {
+        String body = String.format(
+                "{\"title\":\"%s\",\"description\":\"integration-test\",\"status\":\"%s\",\"due_date\":\"%s\"}",
+                title, status, dueDate);
+
+        ResultActions result = mockMvc.perform(post("/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated());
+
+        String json = result.andReturn().getResponse().getContentAsString();
+        int idStart = json.indexOf("\"id\":\"") + 6;
+        int idEnd = json.indexOf("\"", idStart);
+        return json.substring(idStart, idEnd);
+    }
 }

@@ -1,40 +1,41 @@
 # Task Management API
 
-Reactive Spring Boot WebFlux implementation of the offline Task Management API challenge.
+Spring Boot (MVC) Task Management API backed by an in-memory H2 database via Spring Data JPA.
 
 ## Module Layout
 
-- `task-domain`: task aggregate, value objects, status enum, repository port, and domain exceptions.
-- `task-infrastructure`: in-memory `TaskRepository` adapter.
-- `task-application`: Spring Boot bootstrap, use-case service + commands, WebFlux controller, request/response models, validation, and REST advice.
+- `task-model` — `Task` JPA entity, `TaskStatus` enum, `TaskNotFoundException`.
+- `task-web-model` — REST request/response DTOs (`CreateTaskRequest`, `UpdateTaskRequest`, `TaskResponse`, `ErrorResponse`, `ApiFieldError`).
+- `task-repository` — Spring Data JPA `TaskRepository` extending `JpaRepository<Task, String>`.
+- `task-service` — service interface (`TaskManagementService`).
+- `task-service-impl` — service implementation (`DefaultTaskManagementService`) + unit tests.
+- `task-application` — Spring Boot bootstrap, `TaskController`, `TaskExceptionHandler`, configuration, `application.properties`, integration & controller tests.
 
 ## Requirements Covered
 
-- `POST /tasks` creates a task with generated string ID.
+- `POST /tasks` creates a task with generated string ID (UUID).
 - `GET /tasks/{id}` retrieves a task or returns `404`.
-- `PUT /tasks/{id}` updates provided fields or returns `404`.
-- `DELETE /tasks/{id}` deletes a task and returns `204`.
-- `GET /tasks` returns tasks sorted by `due_date`.
-- `GET /tasks?status=PENDING&page=0&size=20` supports optional status filtering and pagination.
-- `title` and `due_date` are required for creation.
-- `due_date` must be a future date.
-- `status` defaults to `PENDING` when omitted.
+- `PUT /tasks/{id}` applies non-null fields or returns `404`.
+- `DELETE /tasks/{id}` deletes a task and returns `204`, or `404` if missing.
+- `GET /tasks` returns tasks sorted by `due_date` (ascending).
+- `GET /tasks?status=PENDING&page=0&size=20` supports optional status filter and pagination.
+- `title` and `due_date` are required for creation; `status` defaults to `PENDING` when omitted.
+- `due_date` must be a future date (`@Future` on the request).
 
-## Run Tests
+## Build & Test
 
 ```bash
-./mvnw test
+./mvnw clean package
 ```
 
 ## Run The API
 
 ```bash
-./mvnw -pl task-application spring-boot:run
+./mvnw -pl task-application -am spring-boot:run
 ```
 
 The service starts on `http://localhost:8080`.
-
-Swagger UI is available at `http://localhost:8080/swagger-ui.html`.
+Swagger UI is at `http://localhost:8080/swagger-ui.html`.
 
 ## Example Requests
 
@@ -55,4 +56,4 @@ curl 'http://localhost:8080/tasks?status=PENDING&page=0&size=10'
 
 ## Configuration
 
-All application configuration is kept in `task-application/src/main/resources/application.properties`.
+`task-application/src/main/resources/application.properties` holds H2 (in-memory), JPA, Jackson, springdoc, and `task.api.*` paging settings.
